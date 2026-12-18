@@ -1,7 +1,10 @@
-# Wait for the latest GitHub Actions build, download the firmware, flash both Sofle halves.
-# Needs GitHub CLI: winget install GitHub.cli ; gh auth login
-# Usage: .\scripts\flash.ps1 [-Branch main] [-RunId 123456]
+# Flash both Sofle halves. Default: firmware\ from local build (scripts\build.ps1).
+# -GitHub: wait for latest GitHub Actions build of -Repo and download it instead
+#          (needs GitHub CLI: winget install GitHub.cli ; gh auth login).
+# Usage: .\scripts\flash.ps1 [-GitHub [-Branch main] [-RunId 123456]]
 param(
+    [switch]$GitHub,
+    [string]$Repo = "VinceSanJuan/sofle-zmk-mapper",
     [string]$Branch = "main",
     [string]$RunId,
     [string]$Left = "nice_sofle_left_oled",
@@ -10,16 +13,19 @@ param(
 $ErrorActionPreference = "Stop"
 Set-Location (Split-Path $PSScriptRoot)
 
-if (-not $RunId) {
-    $RunId = gh run list --workflow build.yml --branch $Branch --limit 1 --json databaseId --jq ".[0].databaseId"
-    if (-not $RunId) { throw "No build run found on branch '$Branch'." }
+if ($GitHub) {
+    if (-not $RunId) {
+        $RunId = gh run list -R $Repo --workflow build.yml --branch $Branch --limit 1 --json databaseId --jq ".[0].databaseId"
+        if (-not $RunId) { throw "No build run found on branch '$Branch'." }
+    }
+    Write-Host "Waiting for build run $RunId ..."
+    gh run watch -R $Repo $RunId --exit-status
+    if ($LASTEXITCODE -ne 0) { throw "Build failed. See: gh run view -R $Repo $RunId --log-failed" }
+    $dir = Join-Path $env:TEMP "sofle-fw-$RunId"
+    if (-not (Test-Path $dir)) { gh run download -R $Repo $RunId -n firmware -D $dir }
+} else {
+    $dir = Join-Path (Get-Location) "firmware"
 }
-Write-Host "Waiting for build run $RunId ..."
-gh run watch $RunId --exit-status
-if ($LASTEXITCODE -ne 0) { throw "Build failed. See: gh run view $RunId --log-failed" }
-
-$dir = Join-Path $env:TEMP "sofle-fw-$RunId"
-if (-not (Test-Path $dir)) { gh run download $RunId -n firmware -D $dir }
 
 function Get-NiceNano { Get-Volume | Where-Object FileSystemLabel -eq "NICENANO" | Select-Object -First 1 }
 
@@ -38,3 +44,4 @@ function Flash-Half([string]$side, [string]$name) {
 Flash-Half "LEFT" $Left
 Flash-Half "RIGHT" $Right
 Write-Host "Both halves flashed."
+Write-Host "Now unplug the keyboard from the PC port and plug it back into your hub."

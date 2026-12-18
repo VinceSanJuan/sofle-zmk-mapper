@@ -2,14 +2,45 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Keymap Editor: serve",
-      "detail": "Serve local Keymap Editor at http://localhost:8080 (open in Edge/Chrome, FileSystem source)",
+      "label": "Keymap Editor",
+      "detail": "Serve tools/keymap-editor at http://localhost:8080 in default browser; File System source reads/saves config/sofle.keymap",
       "type": "process",
-      "command": "py",
-      "args": ["-m", "http.server", "8080", "--bind", "127.0.0.1", "-d", "${workspaceFolder}/../keymap-editor"],
+      "command": "powershell",
+      "args": ["-NoProfile", "-Command", "Start-Process http://localhost:8080/; py '${workspaceFolder}/tools/serve.py'"],
       "isBackground": true,
       "problemMatcher": [],
       "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "OLED Editor (Scyan)",
+      "detail": "Open hosted Scyan ZMK Studio (commits to GitHub; pull, then build)",
+      "type": "process",
+      "command": "powershell",
+      "args": ["-NoProfile", "-Command", "Start-Process msedge https://brunowb.github.io/scyan-zmk-studio/"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Build firmware",
+      "detail": "Docker build of Sofle left + right into firmware/",
+      "type": "process",
+      "command": "powershell",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/scripts/build.ps1"],
+      "problemMatcher": [],
+      "group": { "kind": "build", "isDefault": true }
+    },
+    {
+      "label": "Flash",
+      "detail": "Flash firmware/ to both halves (bootloader key on Raise layer)",
+      "type": "process",
+      "command": "powershell",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/scripts/flash.ps1"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Build + Flash",
+      "dependsOn": ["Build firmware", "Flash"],
+      "dependsOrder": "sequence",
+      "problemMatcher": []
     }
   ]
 }
