@@ -1,0 +1,15 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Keymap Editor: serve",
+      "detail": "Serve local Keymap Editor at http://localhost:8080 (open in Edge/Chrome, FileSystem source)",
+      "type": "process",
+      "command": "py",
+      "args": ["-m", "http.server", "8080", "--bind", "127.0.0.1", "-d", "${workspaceFolder}/../keymap-editor"],
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    }
+  ]
+}
