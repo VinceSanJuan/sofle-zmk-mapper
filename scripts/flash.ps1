@@ -27,7 +27,7 @@ function Flash-Half([string]$side, [string]$name) {
     $uf2 = Join-Path $dir "$name.uf2"
     if (-not (Test-Path $uf2)) { throw "Missing $uf2" }
     while (Get-NiceNano) { Start-Sleep -Milliseconds 500 }  # earlier half still mounted
-    Write-Host "Press the BOOTLOADER key on the $side half (Raise layer)..."
+    Write-Host "Plug the $side half DIRECTLY into a PC USB port (no hub/dock), then press its BOOTLOADER key (Raise layer)..."
     while (-not ($vol = Get-NiceNano)) { Start-Sleep -Milliseconds 500 }
     Write-Host "Copying $name.uf2 to $($vol.DriveLetter):\"
     try { Copy-Item $uf2 "$($vol.DriveLetter):\" } catch { }  # drive disconnects when flash completes
